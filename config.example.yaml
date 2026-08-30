@@ -1,4 +1,4 @@
-dbkey: ''   # 数据库加密密钥（用 EchoTrace / DbkeyHookCMD 在目标机器提取后填入）
+dbkey: ''   # Database encryption key (extract on the target machine with EchoTrace / DbkeyHookCMD)
 
 aes_xor_key: ''
 
@@ -34,13 +34,13 @@ plugins:
   openai-bot-plugin:
     enabled: true
     priority: 1497
-    keyword: bot            # 消息包含该关键词才回复
-    group_reply: false      # 群聊一律不回复
+    keyword: bot            # replies only when a message contains this keyword
+    group_reply: false      # never reply in group chats
     blacklist: ['微信团队', '微信支付', '微信运动', '腾讯新闻']
     openai_api_key: FILL_YOUR_KEY
     openai_base_url: https://open.bigmodel.cn/api/paas/v4/
     openai_model: glm-4-flash
-    prompt: 你是一个友好的微信聊天助手，风格轻松口语化，回答简洁，一般不超过100字。历史对话：{{chat_history}} 当前时间：{{time_now}} 你的昵称：{{self_nickname}} 群昵称：{{room_nickname}} 消息来自于：{{contact_nickname}}
+    prompt: You are a friendly WeChat chat assistant. Keep the style casual and replies short (under 100 characters). Chat history: {{chat_history}} Current time: {{time_now}} Your nickname: {{self_nickname}} Group nickname: {{room_nickname}} Message from: {{contact_nickname}}
   self-msg-plugin:
     enabled: true
     priority: 1998

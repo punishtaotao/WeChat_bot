@@ -1,18 +1,18 @@
-# PyInstaller 打包步骤（微信 4.1.13 兼容版）
+# PyInstaller Build Steps (WeChat 4.1.13 compatible build)
 
-在配置好 omni-bot-sdk 的 Python 3.12 环境里执行。
+Run inside a Python 3.12 environment with omni-bot-sdk configured.
 
-## 1. 安装 PyInstaller
+## 1. Install PyInstaller
 
 ```bash
 pip install pyinstaller
 ```
 
-## 2. 打包命令（完整参数，缺一不可）
+## 2. Build command (full arguments — none are optional)
 
 ```bash
 pyinstaller --noconfirm --onedir --console --name WeChatAIBot ^
-  --paths <本项目目录> ^
+  --paths <this project directory> ^
   --collect-all omni_bot_sdk ^
   --collect-all rapidocr ^
   --collect-all ultralytics ^
@@ -27,34 +27,36 @@ pyinstaller --noconfirm --onedir --console --name WeChatAIBot ^
   main_exe.py
 ```
 
-说明：
-- `--collect-all omni_bot_sdk`：打包 YOLO 模型等数据文件
-- `--copy-metadata openai-bot-plugin`：插件通过 entry_points 动态加载，必须带上元数据
-- `--hidden-import pymem / sqlcipher3 / yara / Crypto`：SDK 编译模块（fuck_zxl.pyd 等）内部
-  **动态导入**这些包，PyInstaller 静态分析看不见，缺了会报 ModuleNotFoundError
+Why these flags:
+- `--collect-all omni_bot_sdk`: bundles YOLO model data files
+- `--copy-metadata openai-bot-plugin`: the plugin is loaded dynamically via entry_points; metadata is required
+- `--hidden-import pymem / sqlcipher3 / yara / Crypto`: the SDK's compiled modules (fuck_zxl.pyd etc.)
+  import these **dynamically** — PyInstaller's static analysis cannot see them, and missing any one
+  causes ModuleNotFoundError at runtime
 
-## 3. 打包后手工补齐（PyInstaller 收集不全的部分）
+## 3. Manual fixes after building (PyInstaller misses these)
 
-在 `dist/WeChatAIBot/` 里：
+Inside `dist/WeChatAIBot/`:
 
 ```bash
-# 3.1 从 Python 环境补齐动态导入的模块
+# 3.1 Restore dynamically imported modules from the Python environment
 copy <venv>\Lib\site-packages\yara.cp312-win_amd64.pyd _internal\
 xcopy /e /i /q <venv>\Lib\site-packages\Crypto _internal\Crypto
 xcopy /e /i /y /q <venv>\Lib\site-packages\cryptography _internal\cryptography
 
-# 3.2 YOLO 模型按相对路径加载，需要复制到 exe 目录
+# 3.2 YOLO models load via relative paths — copy them next to the exe
 xcopy /e /i /q _internal\omni_bot_sdk\yolo omni_bot_sdk\yolo
 
-# 3.3 运行文件
-copy <本项目>\config.yaml .
-copy <本项目>\trayicon.py .
+# 3.3 Runtime files
+copy <project>\config.yaml .
+copy <project>\trayicon.py .
 mkdir nanomq
-copy <nanomq目录>\nanomq.exe nanomq\
+copy <nanomq folder>\nanomq.exe nanomq\
 ```
 
-## 4. 已知问题
+## 4. Known issues
 
-- 单文件模式（--onefile）不推荐：torch 解压导致每次启动 5 分钟以上
-- 产物约 830MB 文件夹；首次启动导入 torch 需要 1-2 分钟
-- 目标机器需要自装微信 4.1.13 并重新提取 dbkey（密钥绑定机器+账号）
+- Do NOT use one-file mode (`--onefile`): torch unpacking makes every start take 5+ minutes
+- The output is an ~830MB folder; first start imports torch and takes 1-2 minutes
+- The target machine needs WeChat 4.1.13 installed and a freshly extracted dbkey (the key is
+  bound to machine + account)
